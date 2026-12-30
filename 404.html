@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Carnet de pêche</title>
+    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  <link rel="icon" href="/carnet-de-peche/favicon.ico"/><link rel="manifest" href="/carnet-de-peche/manifest.webmanifest"><link rel="apple-touch-icon" href="/carnet-de-peche/icone.png"><meta name="theme-color" content="#12343B"><meta name="apple-mobile-web-app-title" content="Carnet"><meta name="robots" content="noindex"></head>
+
+  <body>
+    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
+    <noscript> You need to enable JavaScript to run this app. </noscript>
+    <!-- The root element for your Expo app. -->
+    <div id="root"></div>
+  
+<script>
+(function () {
+  var sources = ["/carnet-de-peche/_expo/static/js/web/__expo-metro-runtime-a75cbb0a3bb0b930e7b6db73a09a7b53.js","/carnet-de-peche/_expo/static/js/web/__common-d77862b0a56140e2b8a5773f5d4413c1.js","/carnet-de-peche/_expo/static/js/web/entry-a178804982b4a95cbb1dc168a657f10b.js"];
+  function dire(texte) { document.body.innerHTML = '<p style="font:18px sans-serif;padding:24px;max-width:480px;margin:auto">' + texte + '</p>'; }
+  function lancer() { sources.forEach(function (s) { var e = document.createElement('script'); e.src = s; e.async = false; document.body.appendChild(e); }); }
+  // Une seule page à la fois peut ouvrir la base : on attend que la précédente soit fermée.
+  function attendre() {
+    if (!navigator.locks) return lancer();
+    var lance = false;
+    setTimeout(function () { if (!lance) dire('Le carnet est déjà ouvert dans un autre onglet. Ferme-le et le carnet s’ouvrira ici.'); }, 2500);
+    navigator.locks.request('carnet-ouvert', function () {
+      if (document.getElementById('root') === null) { location.reload(); return new Promise(function () {}); }
+      lance = true;
+      lancer();
+      return new Promise(function () {});
+    });
+  }
+  // L'ancienne page peut lâcher la base un instant trop tard : on réessaie.
+  window.addEventListener('unhandledrejection', function (e) { relancer(e.reason); });
+  window.addEventListener('error', function (e) { relancer(e.error || e); });
+  function relancer(erreur) {
+    if (!/Access Handle/i.test(String(erreur && erreur.message))) return;
+    var n = Number(sessionStorage.getItem('base') || 0);
+    if (n >= 12) { sessionStorage.removeItem('base'); return dire('Le carnet n’a pas pu s’ouvrir. Tes prises sont toujours là : ferme cet onglet puis rouvre-le.'); }
+    sessionStorage.setItem('base', String(n + 1));
+    if (n >= 2) dire('Ouverture du carnet…');
+    setTimeout(function () { location.reload(); }, Math.min(1500, 300 * (n + 1)));
+  }
+  setTimeout(function () { sessionStorage.removeItem('base'); }, 8000);
+  if (!('serviceWorker' in navigator)) return dire('Ce navigateur ne peut pas ouvrir le carnet. Essaie avec Safari ou Chrome à jour, hors navigation privée.');
+  var pret = navigator.serviceWorker.register('/carnet-de-peche/sw.js', { scope: '/carnet-de-peche/' });
+  if (window.crossOriginIsolated) { sessionStorage.removeItem('essais'); pret.catch(function () {}); return attendre(); }
+  // Cette page de préparation peut ressortir de la mémoire du navigateur : elle se recharge alors.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
+  pret.then(function () { return navigator.serviceWorker.ready; }).then(function () {
+    var essais = Number(sessionStorage.getItem('essais') || 0);
+    if (essais >= 3) { sessionStorage.removeItem('essais'); return dire('Le carnet n’a pas pu démarrer. Ferme cet onglet puis rouvre-le.'); }
+    sessionStorage.setItem('essais', String(essais + 1));
+    location.reload();
+  }).catch(function () { dire('Le carnet n’a pas pu démarrer. Vérifie ta connexion, puis recharge la page.'); });
+})();
+</script></body>
+</html>
